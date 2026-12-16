@@ -32,3 +32,9 @@ updates:
       - dependency-name: "FluentAssertions" # Ignore major-version updates FluentAssertions from version 8 and above
         versions: [ ">= 8.0.0" ] # because FluentAssertions requires a paid license for corporate use
         update-types: [ "version-update:semver-major" ]
+      # The library targets net10.0 and these are public dependencies: an 11.x reference raises the floor
+      # for every consumer, so the 11.x line moves with the net11 migration.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: [ "version-update:semver-major" ]
+      - dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers"
+        update-types: [ "version-update:semver-major" ]
