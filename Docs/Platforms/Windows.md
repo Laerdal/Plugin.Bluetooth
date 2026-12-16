@@ -308,6 +308,8 @@ await broadcaster.StartBroadcastingAsync(new BroadcastingOptions
 });
 ```
 
+`BroadcastingOptions.ManufacturerData` (company identifier, least significant byte first, then the data) is advertised as a manufacturer-specific data section. See [Broadcasting Options](../Configuration/Broadcasting-Options.md#manufacturer-data).
+
 **Backed by**: `Windows.Devices.Bluetooth.GenericAttributeProfile.GattServiceProvider` and `BluetoothLEAdvertisementPublisher` — a full GATT server implementation, not a stub. One narrow gap: Windows exposes no API for a peripheral to force-disconnect a specific subscribed client (see Platform Limitations below); the client must disconnect itself. Sending notifications/indications from the peripheral side is not yet implemented in this library (tracked as a TODO on `IBluetoothLocalCharacteristic`), independent of the Windows platform.
 
 ### ⚠️ Limited/Automatic Features
