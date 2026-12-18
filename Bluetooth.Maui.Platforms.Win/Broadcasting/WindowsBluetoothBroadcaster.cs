@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 
 using Bluetooth.Maui.Platforms.Win.Broadcasting.NativeObjects;
@@ -83,6 +84,13 @@ public partial class WindowsBluetoothBroadcaster : BaseBluetoothBroadcaster,
                 serviceUuids.Add(advertisedServiceUuid);
             }
 
+            var manufacturerData = publisher.Advertisement.ManufacturerData;
+            manufacturerData.Clear();
+            if (!options.ManufacturerData.IsEmpty)
+            {
+                manufacturerData.Add(CreateManufacturerData(options.ManufacturerData.Span));
+            }
+
             if (options.IncludeDeviceName && !string.IsNullOrWhiteSpace(options.LocalDeviceName))
             {
                 publisher.Advertisement.LocalName = options.LocalDeviceName;
@@ -120,6 +128,24 @@ public partial class WindowsBluetoothBroadcaster : BaseBluetoothBroadcaster,
 
             return ValueTask.FromException(new WindowsNativeBluetoothException("Failed to start Windows Bluetooth LE advertisement publisher.", e));
         }
+    }
+
+    private static BluetoothLEManufacturerData CreateManufacturerData(ReadOnlySpan<byte> manufacturerData)
+    {
+        const int companyIdLength = 2;
+        if (manufacturerData.Length < companyIdLength)
+        {
+            throw new ArgumentException(
+                $"{nameof(BroadcastingOptions.ManufacturerData)} must start with the two-byte company identifier, but it is {manufacturerData.Length} byte(s) long.",
+                nameof(manufacturerData));
+        }
+
+        // The same layout scanners report: the company identifier, least significant byte first, then the data.
+        return new BluetoothLEManufacturerData
+        {
+            CompanyId = BinaryPrimitives.ReadUInt16LittleEndian(manufacturerData),
+            Data = manufacturerData[companyIdLength..].ToArray().AsBuffer()
+        };
     }
 
     /// <inheritdoc />
